@@ -15,6 +15,7 @@
 \usepackage{xcolor}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{subcaption}
 
 \title{EMC based design: labo}
 \subtitle{ondertitel?}
@@ -82,14 +83,14 @@
 	\subsubsection{PCB 1}
 	\begin{figure}[htbp]
 		\centering
-		\includegraphics[width=0.95\textwidth]{pcb1_magnitude.png}
+		\includegraphics[width=0.95\textwidth]{./traces_afbeeldingen/pcb1_magnitude.png}
 		\caption{Gemeten magnitude per testopstelling voor PCB 1.}
 		\label{fig:pcb1_magnitude}
 	\end{figure}
 
 	\begin{figure}[htbp]
 		\centering
-		\includegraphics[width=0.95\textwidth]{antenne_magnitude.png}
+		\includegraphics[width=0.95\textwidth]{./traces_afbeeldingen/antenne_magnitude.png}
 		\caption{Gemeten magnitude per testopstelling met de antenne voor PCB 1.}
 		\label{fig:antenne_magnitude}
 	\end{figure}
@@ -101,7 +102,7 @@
 	\subsubsection{PCB 2}
 	\begin{figure}[htbp]
 		\centering
-		\includegraphics[width=0.95\textwidth]{pcb2_magnitude.png}
+		\includegraphics[width=0.95\textwidth]{./traces_afbeeldingen/pcb2_magnitude.png}
 		\caption{Gemeten magnitude per testopstelling voor PCB 2 (Near-end en Far-end).}
 		\label{fig:pcb2_magnitude}
 	\end{figure}
@@ -113,7 +114,7 @@
 	\subsubsection{PCB 3}
 	\begin{figure}[htbp]
 		\centering
-		\includegraphics[width=0.95\textwidth]{pcb3_magnitude.png}
+		\includegraphics[width=0.95\textwidth]{./traces_afbeeldingen/pcb3_magnitude.png}
 		\caption{Gemeten magnitude per testopstelling voor PCB 3.}
 		\label{fig:pcb3_magnitude}
 	\end{figure}
@@ -135,10 +136,104 @@
 
 	\section{RED}
 	\subsection{Doel en verwachtingen}
-	\subsection{Meetopstelling}
-	\subsection{Resultaten en interpretatie}
+	In dit labo wordt de Bluetooth Low Energy (BLE) radiofunctionaliteit opgemeten van Nordic nRF development board~\cite{Nordic_nRF52840}. De geharmoniseerde standaard ETSI EN 300 328~\cite{ETSI_EN300328} dient als referentie voor verwachte waarden en meetmethodes. Het spectrum van deze standaard gaat van $\SI{2400}{MHz}$ tot $\SI{2483,5}{MHz}$. Dit spectrum is opgedeeld in $40$ kanalen met een afstand van $\SI{2}{MHz}$. 
+	Er worden drie zaken opgemeten. Alle metingen gebeuren met de FSVA3044 spectrum analyser van Rohde \& Schwarz.
 
+	\subsubsection{Occupied channel bandwidth}
+	Er wordt nagegaan in welke frequentieband 99\% van het signaal ligt voor verschillende kanalen. Deze gemeten waarden worden vervolgens vergeleken met de standaard. Vooral bij het onderste kanaal (37) en het bovenste kanaal (39) is het van belang dat dat de 99\% OBW niet buiten de grenzen gaat. Kanaal 39 werd opgemeten, maar kanaal 37 niet. Kanaal 0, het op één na laagste, werd wel opgemeten. De opgemeten kanalen, met hun verwachte grensfrequenties $f_{\text{low}}$ en $f_{\text{high}}$ worden gegeven in tabel~\ref{tab:OBW_measured_channels}.
+
+	\begin{table}
+		\centering
+		\label{tab:OBW_measured_channels}
+		\begin{tabular}{cccc}
+			kanaal & centrum frequentie (MHz) & $f_{\text{low}}$ (MHz) & $f_{\text{high}}$ (MHz)\\ \midrule
+			0 & 2404 & 2403 & 2405 \\
+			5 & 2414 & 2413 & 2415 \\
+			10 & 2424 & 2423 & 2425 \\
+			20 & 2446 & 2445 & 2447 \\
+			30 & 2466 & 2465 & 2467 \\
+			39 & 2480 & 2479 & 2481 \\
+		\end{tabular}
+		
+		\caption{De opgemeten kanalen de OBW meting.}
+	\end{table}
+
+	\subsubsection{RF output power}
+	Van enkele kanalen wordt het gemiddelde vermogen gemeten dat wordt uitgestuurd tijdens het sturen van een burst data.
+
+	\subsubsection{Unwanted emissions}
+	
+
+	\subsection{Meetopstelling}
+	Op het bordje zit een RF test connector. Wanneer deze wordt aangesloten met een test probe, wordt de antenne ontkoppeld en komt elk radiosignaal door deze connector. Deze probe werd verbonden met een SMA kabel, die vervolens naar de spectrum analyser ging.
+
+	Het bordje wordt verbonden met een PC, die via UART data doorstuurt. Er kan een van de 40 kanalen worden gekozen of een \textit{channel sweep}. De lengte en het type van de payload kunnen ook worden geselecteerd.
+	The measurement was conducted: the DUT's RF test connector was connected to the spectrum analyser (FSVA3044) through a probe, an SMA cable and a 20 dB attenuator, with the antenna disconnected. The transmission was controlled from a PC program that selects one of 40 channels, the payload length and the payload type. [State payload: e.g. pseudorandom bytes, packet length ... bytes.] Analyser settings: [centre frequency, span, RBW, VBW, detector, trace mode].
+
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../voorbereiding/pictures/4_setup_nRF7002-DK.png}
+		\label{fig:nordig_meetopstelling}
+		\caption{De meetopstelling waarmee het Nordic development board werd opgemeten.}
+	\end{figure}
+
+	\subsection{Resultaten en interpretatie}
+	\subsubsection{Occupied channel bandwidth}
+
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch0.PNG}
+		\label{fig:OBW_ch0}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch5.PNG}
+		\label{fig:OBW_ch5}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch10.PNG}
+		\label{fig:OBW_ch10}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch20.PNG}
+		\label{fig:OBW_ch20}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch30.PNG}
+		\label{fig:OBW_ch30}
+	\end{figure}
+	
+	\subsubsection{RF output power}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\textwidth]{../img_lab_4/2_RF_output_power.PNG}
+		\label{fig:RF_output_power}
+		\caption{Gemeten vermogen output in tijds- en fasedomein.}
+	\end{figure}
+
+	\subsubsection{Unwanted emissions}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_full_band.PNG}
+		\label{fig:full_band}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_single_channel_mask.PNG}
+		\label{fig:single_channel_mask}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_first_harmonic.PNG}
+		\label{fig:first_harmonic}
+	\end{figure}
 
 	\chapter*{Algemeen besluit}
+
+	\bibliographystyle{unsrt}
+	\bibliography{bibliografie}
 	
 \end{document}
