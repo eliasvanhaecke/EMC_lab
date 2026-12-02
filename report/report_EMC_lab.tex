@@ -144,9 +144,8 @@
 
 	\begin{table}
 		\centering
-		\label{tab:OBW_measured_channels}
 		\begin{tabular}{cccc}
-			kanaal & centrum frequentie (MHz) & $f_{\text{low}}$ (MHz) & $f_{\text{high}}$ (MHz)\\ \midrule
+			kanaal & center frequency (MHz) & $f_{\text{low}}$ (MHz) & $f_{\text{high}}$ (MHz)\\ \midrule
 			0 & 2404 & 2403 & 2405 \\
 			5 & 2414 & 2413 & 2415 \\
 			10 & 2424 & 2423 & 2425 \\
@@ -156,55 +155,100 @@
 		\end{tabular}
 		
 		\caption{De opgemeten kanalen de OBW meting.}
+		\label{tab:OBW_measured_channels}
 	\end{table}
 
 	\subsubsection{RF output power}
 	Van enkele kanalen wordt het gemiddelde vermogen gemeten dat wordt uitgestuurd tijdens het sturen van een burst data.
+	Het gemiddeld uitgezonden vermogen ($P_{\text{avg}}$) is lager dan het burst vermogen ($P_{\text{burst}}$). Dit komt door de duty cycle $\delta$. Het gemiddeld vermogen kan worden berekend als:
+	\[P_{\text{avg}} = P_{\text{burst}} + 10 \cdot \log_{10}(\delta).\]
+	Het verlies van de \SI{10}{dB} attenuatie wordt meegerekend.
+	Om de e.i.r.p. te kennen, wordt de versterking van de antenne opgeteld met het geleidend vermogen:
+	\[\text{e.i.r.p. (dBm)} = P_{\text{avg}} \text{ (dBm)} + \text{antenneversterking (dBi)}.\]
+	De gemeten e.i.r.p. kan vervolgens vergeleken worden met de opgestelde limiet in de standaard, namelijk \SI{20}{dBm} e.i.r.p., ofwel \SI{100}{mW} uitgezonen vermogen \cite{ETSI_EN300328}.
 
 	\subsubsection{Unwanted emissions}
-	
+	In deze meting wordt nagegaan of er signaal wordt uitgezonden buiten de gereserveerde band van $\SI{2400}{MHz}$ tot $\SI{2483.5}{MHz}$. Er wordt enerzijds gekeken naar het \textit{out-of-band}-domein, dicht bij de band, en anderzijds naar het \textit{spurious} domein, verder weg van de band. De \textit{spurious emissions} zijn harmonischen van het uitgezonden signaal, of het resultaat van \textit{local oscillators} (LO).
+	In figuur~\ref{fig:mask} worden de grenzen van deze domeinen gedefinieerd, alsook hun verwachte magnitude in vermogen volgens de standaard \cite{ETSI_EN300328}.
+
+	\begin{figure}
+		\centering
+		\includegraphics[width=\textwidth]{../img_lab_4/mask.png}
+		\caption{mask}
+		\label{fig:mask}
+	\end{figure}
 
 	\subsection{Meetopstelling}
-	Op het bordje zit een RF test connector. Wanneer deze wordt aangesloten met een test probe, wordt de antenne ontkoppeld en komt elk radiosignaal door deze connector. Deze probe werd verbonden met een SMA kabel, die vervolens naar de spectrum analyser ging.
+	Op het bordje zit een RF test connector. Wanneer deze wordt aangesloten met een test probe, wordt de antenne ontkoppeld en komt elk radiosignaal door deze connector. Deze probe werd verbonden met een SMA kabel, die vervolens naar de spectrum analyser ging. De spectrum analyser legt een attenuatie van \SI{10}{dB} op.
+	Figuur~\ref{fig:nordig_meetopstelling} toont hoe de test probe met het bordje verbindt.
+	Het bordje wordt verbonden met een PC, die via UART data doorstuurt. Er kan een van de 40 kanalen worden gekozen of een \textit{channel sweep}. De lengte en het type van de payload kunnen ook worden geselecteerd. Het uitgezonden vermogen is voor elke meting \SI{-5}{dBm}.
 
-	Het bordje wordt verbonden met een PC, die via UART data doorstuurt. Er kan een van de 40 kanalen worden gekozen of een \textit{channel sweep}. De lengte en het type van de payload kunnen ook worden geselecteerd.
-	The measurement was conducted: the DUT's RF test connector was connected to the spectrum analyser (FSVA3044) through a probe, an SMA cable and a 20 dB attenuator, with the antenna disconnected. The transmission was controlled from a PC program that selects one of 40 channels, the payload length and the payload type. [State payload: e.g. pseudorandom bytes, packet length ... bytes.] Analyser settings: [centre frequency, span, RBW, VBW, detector, trace mode].
 
 	\begin{figure}
 		\centering
 		\includegraphics[width=.95\linewidth]{../voorbereiding/pictures/4_setup_nRF7002-DK.png}
-		\label{fig:nordig_meetopstelling}
 		\caption{De meetopstelling waarmee het Nordic development board werd opgemeten.}
+		\label{fig:nordig_meetopstelling}
 	\end{figure}
 
+
+
 	\subsection{Resultaten en interpretatie}
+
 	\subsubsection{Occupied channel bandwidth}
+	Figuren~\ref{fig:OBW_ch0},~\ref{fig:OBW_ch5},~\ref{fig:OBW_ch10},~\ref{fig:OBW_ch20} en~\ref{fig:OBW_ch30} tonen de meetresultaten van de occupied bandwidth bij de kanalen 0, 5, 10, 20 en 30 resp. De gemeten piekfrequentie wordt vergeleken met de ingestelde \textit{center frequency}. Ook de frequenties De frequenties $f_{\text{low}}$ en $f_{\text{high}}$, die de grenzen van het 99\% OBW interval vormen, worden gemeten en vergeleken met de theoretische waarden. De meetresultaten staan samen in tabel~\ref{tab:OBW_measurements}.
+
+	Voor alle gemeten kanalen ligt de 99\% bandbreedte volledig in tussen $2400$ en \SI{2483.5}{MHz}. De OBW, ligt vrijwel constant rond \SI{4.40}{MHz} en \SI{4.50}{MHz}. Elke center freqency ligt heel dicht bij de nominale kanaalfreqentie.
+	Bij kanaal 39, één van de kritieke kanalen als er wordt nagegaan of de 99\% bandbreedte effectief in het domein ligt, is er aan de bovenkant een marge van \SI{1.3}{MHz}. Aan de lage freqenties is er bij kanaal 0 nog een marge van \SI{1.7}{MHz}. Kanaal 37 moet echter wel nog deels in deze marge zitten, maar dit is niet gemeten.
 
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch0.PNG}
+		\caption{De gemeten OBW bij kanaal 0, $f_{\text{center}}=2404$ GHz.}
 		\label{fig:OBW_ch0}
 	\end{figure}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch5.PNG}
+		\caption{De gemeten OBW bij kanaal 5, $f_{\text{center}}=2414$ GHz.}
 		\label{fig:OBW_ch5}
 	\end{figure}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch10.PNG}
+		\caption{De gemeten OBW bij kanaal 10, $f_{\text{center}}=2424$ GHz.}
 		\label{fig:OBW_ch10}
 	\end{figure}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch20.PNG}
+		\caption{De gemeten OBW bij kanaal 20, $f_{\text{center}}=2466$ GHz.}
 		\label{fig:OBW_ch20}
 	\end{figure}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch30.PNG}
+		\caption{De gemeten OBW bij kanaal 30, $f_{\text{center}}=2480$ GHz.}
 		\label{fig:OBW_ch30}
 	\end{figure}
+
+	\begin{table}
+		\centering
+		\begin{tabular}{ccccc}
+			kanaal & center frequency (MHz) & $f_{\text{low}}$ (MHz) & $f_{\text{high}}$ (MHz) & 99\% OBW (MHz) \\ \midrule
+			0 & 2404.05 & 2401.7 & 2406.2 & 4.50 \\
+			5 & 2414 & 2411.7 & 2416.2 & 4.50 \\
+			10 & 2424 & 2421.8 & 2426.2 & 4.40 \\
+			20 & 2446.1 & 2443.8 & 2448.2 & 4.40 \\
+			30 & 2465.99 & 2463.8 & 2468.2 & 4.40\\
+			39 & 2479.95 & 2477.7 & 2482.2 & 4.50
+			
+		\end{tabular}
+		\caption{Resultaten van de OBW meting.}
+		\label{tab:OBW_measurements}
+	\end{table}
+
+
 	
 	\subsubsection{RF output power}
 	\begin{figure}
@@ -214,7 +258,11 @@
 		\caption{Gemeten vermogen output in tijds- en fasedomein.}
 	\end{figure}
 
+
 	\subsubsection{Unwanted emissions}
+	Figuur~\ref{fig:full_band} toont het resultaat wanneer voor een channel sweep wordt gekozen met een \textit{max hold} piekdetector op de spectrum analyser. Merk op dat de magnitude van het signaal lager ligt bij de hogere kanalen dan bij de lagere.
+
+	Figuur~\ref{fig:first_harmonic} toont dat er een duidelijke piek is rond \SI{4.8}{GHz}. Dit is twee keer \SI{4.8}{GHz} en dus een harmonische van het uitgezonden signaal. Dit signaal ligt in het spurious domein. 
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_full_band.PNG}
@@ -228,6 +276,7 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_first_harmonic.PNG}
+		\caption{De eerste harmonische rond \SI{4.8}{GHz} in het spurious domein.}
 		\label{fig:first_harmonic}
 	\end{figure}
 
