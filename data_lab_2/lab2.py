@@ -3,9 +3,8 @@
 Usage:
     python plot_components.py [folder_with_csv_files]
 
-The component number (J1..J15) is taken from the file name, or else from a
-parent folder name. The quantity (dB / phase / linmag) is taken from the column
-header, the file's metadata lines, or else the file name.
+Expects one file per trace: Jxx_dBmag.csv, Jxx_phase.csv, Jxx_linmag.csv,
+each with the columns freq[Hz], re, im.
 """
 import re
 import sys
@@ -14,12 +13,13 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-# ---------------- EDIT THIS: which component is what ----------------
-CAPACITORS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7"]          # e.g. ["J1", "J2", "J3"]
-INDUCTORS = ["J9", "J10", "J11", "J12", "J14", "J15"]           # e.g. ["J4", "J5"]
-RESISTORS = ["J8"]           # e.g. ["J6", "J7"]
+# ---------------- which component is what ----------------
+CAPACITORS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7"]
+INDUCTORS = ["J8"]
+RESISTORS = ["J9", "J10", "J11", "J12", "J14"]
 PARALLEL_CAPS = ["J13"]  # three capacitors in parallel, plotted on its own
-# --------------------------------------------------------------------
+LABELS = {"J15": "J15 (empty trace loop)"}  # reference, drawn dashed
+# ---------------------------------------------------------
 
 DATA_DIR = Path(".")
 OUTPUT_DIR = Path("plots")
@@ -50,81 +50,56 @@ def detect_separator(lines):
     return ","
 
 
-def detect_quantity(text):
-    """Return 'db', 'phase', 'linmag' or None for a piece of header text."""
-    t = text.lower()
-    if re.search(r"phase|phi(?![a-z])|deg|°|(?<![a-z])ang", t):
+def detect_quantity(filename):
+    """Return 'db', 'phase' or 'linmag' based on the file name, else None."""
+    t = filename.lower()
+    if "phase" in t:
         return "phase"
-    if re.search(r"lin[ _\-]?mag|ohm|ω|Ω", t):
+    if "linmag" in t:
         return "linmag"
-    if re.search(r"(?<![a-z])db(?![a-z])|db[ _\-]?mag|dbmag", t):
+    if "dbmag" in t:
         return "db"
     return None
 
 
-def frequency_scale(text):
-    """Factor to convert the frequency column to Hz."""
-    t = text.lower()
-    for unit, factor in (("ghz", 1e9), ("mhz", 1e6), ("khz", 1e3)):
-        if unit in t:
-            return factor
-    return 1.0
+def read_csv(path, quantity):
+    """Return (frequency_Hz, values) from a 'freq, re, im' file.
 
-
-def read_csv(path):
-    """Yield (quantity, frequency_Hz, values) for every trace in a file."""
-    raw = path.read_bytes()
-    try:
-        content = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        content = raw.decode("latin-1")
+    If the im column is all zero (or absent), the re column already holds the
+    trace shown on the analyser. Otherwise re + j*im is the complex impedance
+    and the requested quantity is calculated from it.
+    """
+    content = path.read_bytes().decode("latin-1")
     lines = [line for line in content.splitlines() if line.strip()]
-    if not lines:
-        return
     sep = detect_separator(lines)
 
-    context, rows = [], []
-
-    def flush():
-        if len(rows) < 2:
-            return
-        width = min(len(r) for r in rows)
-        data = np.array([r[:width] for r in rows])
-        # Column header: last text line with at least as many fields as the data
-        header = next((h for h in reversed(context) if len(h) >= width), None)
-        x_text = header[0] if header else ""
-        x_text += " " + " ".join(" ".join(h) for h in context
-                                 if h and h[0].lower().startswith("x"))
-        scale = frequency_scale(x_text)
-        for col in range(1, width):
-            quantity = detect_quantity(header[col]) if header else None
-            if quantity is None and width == 2:
-                # Look at metadata lines such as "y-Unit;dB", then the file name
-                for h in reversed(context):
-                    quantity = detect_quantity(" ".join(h))
-                    if quantity:
-                        break
-                quantity = quantity or detect_quantity(path.stem)
-            if quantity is None:
-                name = header[col] if header else f"column {col + 1}"
-                print(f"  WARNING: {path.name}: unknown quantity '{name}', skipped")
-                continue
-            yield quantity, data[:, 0] * scale, data[:, col]
-
+    rows = []
     for line in lines:
         fields = split_line(line, sep)
         try:
-            if len(fields) < 2:
-                raise ValueError
-            numbers = [to_float(f) for f in fields]
+            numbers = [to_float(f) for f in fields[:3]]
         except ValueError:
-            if rows:  # a new block of metadata starts
-                yield from flush()
-                context, rows = [], []
-            context.append(fields)
-            continue
-        rows.append(numbers)
-    yield from flush()
+            continue  # header or metadata line
+        if len(numbers) == 2:
+            numbers.append(0.0)
+        if len(numbers) == 3:
+            rows.append(numbers)
+    if not rows:
+        return None
+
+    freq, re_part, im_part = np.array(rows).T
+    if np.allclose(im_part, 0, rtol=0, atol=1e-12):
+        print(f"  {path.name}: im = 0, plotting the re column directly")
+        return freq, re_part
+
+    print(f"  {path.name}: complex data, calculating {quantity} from re + j*im")
+    z = re_part + 1j * im_part
+    with np.errstate(divide="ignore"):
+        if quantity == "db":
+            return freq, 20 * np.log10(np.abs(z))  # dB relative to 1 ohm
+    if quantity == "phase":
+        return freq, np.degrees(np.angle(z))
+    return freq, np.abs(z)
 
 
 def component_name(path, root):
@@ -148,12 +123,19 @@ def load_all(root):
         if name is None:
             print(f"  WARNING: no J number found for {path}, skipped")
             continue
-        for quantity, freq, values in read_csv(path):
-            traces = components.setdefault(name, {})
-            if quantity in traces:
-                print(f"  WARNING: {name} has more than one '{quantity}' trace, "
-                      f"using the one from {path.name}")
-            traces[quantity] = (freq, values)
+        quantity = detect_quantity(path.stem)
+        if quantity is None:
+            print(f"  WARNING: {path.name}: no dBmag/phase/linmag in name, skipped")
+            continue
+        trace = read_csv(path, quantity)
+        if trace is None:
+            print(f"  WARNING: {path.name}: no data rows found, skipped")
+            continue
+        traces = components.setdefault(name, {})
+        if quantity in traces:
+            print(f"  WARNING: {name} has more than one '{quantity}' file, "
+                  f"using {path.name}")
+        traces[quantity] = trace
     return components
 
 
@@ -171,7 +153,8 @@ def plot_group(title, names, components, filename):
                 continue
             freq, values = components[name][quantity]
             positive = freq > 0  # 0 Hz cannot be shown on a log axis
-            ax.plot(freq[positive], values[positive], label=name,
+            ax.plot(freq[positive], values[positive], label=LABELS.get(name, name),
+                    linestyle="--" if name in LABELS else "-",
                     color=colors[(2 * i) % 20 + (i // 10) % 2])
 
     for ax, (quantity, label) in zip(axes, QUANTITIES.items()):
