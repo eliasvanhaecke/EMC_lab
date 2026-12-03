@@ -126,8 +126,149 @@
 
 	\section{Components}
 	\subsection{Doel en verwachtingen}
+	Het doel van dit labo is het onderzoeken en analyseren van het frequentiegedrag van verschillende passieve componenten (weerstanden, condensatoren en spoelen) bij hoge frequenties[cite: 1]. Hierbij wordt gekeken vanaf welke frequentie een component niet langer de ideale karakteristiek vertoont en hoe parasitaire effecten het impedantieverloop beïnvloeden[cite: 1]. Vanaf frequenties boven enkele megahertz gedraagt geen enkele passieve component zich nog ideaal als gevolg van parasitaire eigenschappen[cite: 1].
+
+	\begin{itemize}
+		\item \textbf{Condensatoren:} Bij lage frequenties gedraagt een condensator zich capacitief, waarbij de impedantie ($Z$) omgekeerd evenredig daalt met de frequentie ($f$):
+		\[
+			Z_C = \frac{1}{j 2\pi f C}
+		\]
+		Op de eigenresonantiefrequentie ($f_r$) heffen de ideale capaciteit en de parasitaire serie-inductie elkaar op, waardoor de impedantie een minimum bereikt dat gelijk is aan de ohmse serieweerstand (ESR)[cite: 1]. Boven deze frequentie domineert de parasitaire inductie en gedraagt de condensator zich als een spoel[cite: 1]. Daarnaast verwachten we dat SMD-componenten een hoger resonantiepunt hebben dan THT-componenten, omdat de kortere interne verbindingen bij SMD zorgen voor een lagere parasitaire inductantie[cite: 1].
+
+		\item \textbf{Spoelen:} Spoelen beschikken over een parasitaire parallelcapaciteit tussen de afzonderlijke windingen[cite: 1]:
+		\[
+			Z_L = j 2\pi f L
+		\]
+		Hierdoor bereikt de impedantie bij een bepaalde resonantiefrequentie een maximum[cite: 1]. Bij nog hogere frequenties neemt de impedantie weer af en gedraagt de spoel zich effectief als een condensator[cite: 1].
+
+		\item \textbf{Weerstanden:} Een weerstand bezit zowel een parasitaire serie-inductie als een kleine parasitaire parallelcapaciteit[cite: 1]:
+		\[
+			Z_R = R
+		\]
+		Bij lage frequenties blijft de impedantie constant op de nominale weerstandswaarde, maar bij hoge frequenties zal deze duidelijk afwijken door de genoemde parasitaire elementen[cite: 1].
+	\end{itemize}
+
+	Voor een condensator van $\SI{100}{nF}$ met een geschatte parasitaire inductantie van $\SI{1}{nH}$ ligt het verwachte resonantiepunt bijvoorbeeld op:
+	\[
+		f_r = \frac{1}{2\pi \sqrt{L \cdot C}} = \frac{1}{2\pi \sqrt{\SI{1e-9}{H} \cdot \SI{100e-9}{F}}} \approx \SI{15,9}{MHz}
+	\]
+
+	Voor nauwkeurige en veilige metingen moet met verschillende aandachtspunten rekening worden gehouden[cite: 1]. Allereerst is een correcte kalibratie van de kabels noodzakelijk, zodat het referentievlak wordt verplaatst en de kabels zelf geen invloed hebben op de impedantiemeting van de componenten[cite: 1]. Daarnaast moeten er voldoende sweep-punten worden ingesteld, wordt er gewerkt met een ESD-polsband en wordt een momentsleutel gebruikt om de SMA-connectoren aan te sluiten[cite: 1]. Alle meetgegevens worden geëxporteerd naar een CSV-bestand, zodat deze achteraf nauwkeurig geplot kunnen worden in Python[cite: 1].
+
 	\subsection{Meetopstelling}
+	De impedantie van de componenten wordt bepaald aan de hand van de gemeten reflectieparameters ($Z \leftarrow S_{11}$)[cite: 1]. De metingen worden uitgevoerd met een uitgangsvermogen van $\SI{-10}{dBm}$, een bandbreedte van $\SI{1}{kHz}$ en een logaritmische frequentieverdeling van $\SI{7,3}{kHz}$ tot $\SI{3}{GHz}$[cite: 1]. Hierbij wordt gebruikgemaakt van $1001$ sweep-punten, wat resulteert in een totale sweep-tijd van $\SI{1,273}{s}$[cite: 1].
+
 	\subsection{Resultaten en interpretatie}
+
+	\subsubsection{Condensator}
+	Tabel~\ref{tab:comp_condensatoren} geeft een overzicht van de opgemeten condensatoren en hun eigenschappen.
+
+	\begin{table}[htbp]
+		\centering
+		\caption{Overzicht van de opgemeten condensatoren.}
+		\label{tab:comp_condensatoren}
+		\renewcommand{\arraystretch}{1.2}
+		\begin{tabular}{cccccc}
+			\toprule
+			\textbf{Naam} & \textbf{Technologie} & \textbf{Waarde} & \textbf{Grootte} & \textbf{Type} & \textbf{Extra} \\
+			\midrule
+			J1  & SMD & $\SI{0,1}{\micro F}$  & 0402 & Keramisch & / \\
+			J2  & SMD & $\SI{0,1}{\micro F}$  & 1210 & Keramisch & / \\
+			J3  & SMD & $\SI{0,1}{\micro F}$  & 0805 & Tantaal   & / \\
+			J5  & SMD & $\SI{0,3}{\micro F}$  & 0402 & Keramisch RF & / \\
+			J13 & SMD & $\SI{0,1}{\micro F}$, $\SI{1}{nF}$, $\SI{10}{pF}$ & 0402 & Keramisch & Parallel \& trace \\
+			J4  & THT & $\SI{0,1}{\micro F}$  & /    & Film      & Trace \\
+			J7  & THT & $\SI{0,47}{\micro F}$ & /    & Elco      & Trace \\
+			J6  & THT & $\SI{4,7}{pF}$        & $\SI{6}{mm}$ & Mica & Trace \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{./data_lab_2/condensator/impedance_overview.png}
+		\caption{Impedantie-overzicht ($Z$ uit $S_{11}$) over de frequentie voor de opgemeten condensatoren.}
+		\label{fig:comp_condensator}
+	\end{figure}
+
+	Bij de meeste condensatoren is in Figuur~\ref{fig:comp_condensator} te zien dat de impedantie $|Z|$ bij lagere frequenties daalt en dat het imaginaire deel $\operatorname{Im}(Z)$ negatief is[cite: 1]. Dit komt overeen met het verwachte capacitieve gedrag[cite: 1]. Op het punt waar een scherp minimum optreedt en $\operatorname{Im}(Z)$ door nul gaat richting positieve waarden, treedt serieresonantie op[cite: 1]. Boven deze frequentie gedraagt de condensator zich inductief[cite: 1]. 
+
+	Component J6 heeft een capaciteitswaarde van $\SI{4,7}{pF}$, wat veel kleiner is ten opzichte van de andere componenten[cite: 1]. Een kleinere capaciteit levert bij lage frequenties een veel hogere impedantie op en verschuift het resonantiepunt naar een veel hogere frequentie, wat aansluit bij het dalende verloop over een groot deel van het meetbereik[cite: 1]. Over het algemeen schuiven condensatoren met kortere aansluitingen en kleinere behuizingen (SMD) met hun resonantiepunt naar hogere frequenties dan componenten met langere aansluitdraden en traces (THT)[cite: 1]. Ook de capaciteitswaarde en het diëlektricum (keramisch, tantaal, elco, enz.) spelen een grote rol, zoals duidelijk te zien is aan de verschillen tussen J1, J2, J3 en J4 bij een gelijke nominale waarde[cite: 1]. De bijkomende pieken en resonanties bij hogere frequenties worden niet enkel veroorzaakt door interne parasitaire elementen, maar ook door PCB-traces, soldeerpads, connectoren en mogelijke transmissielijneffecten (met name bij componenten met een trace of een parallelle combinatie zoals J13)[cite: 1].
+
+	\subsubsection{Spoel}
+	In Tabel~\ref{tab:comp_spoel} staan de specificaties van de gemeten spoel (J8).
+
+	\begin{table}[htbp]
+		\centering
+		\caption{Overzicht van de opgemeten spoel.}
+		\label{tab:comp_spoel}
+		\renewcommand{\arraystretch}{1.2}
+		\begin{tabular}{cccccc}
+			\toprule
+			\textbf{Naam} & \textbf{Technologie} & \textbf{Waarde} & \textbf{Grootte} & \textbf{Type} & \textbf{Extra} \\
+			\midrule
+			J8 & SMD & $\SI{1,5}{\micro H}$ & 0805 & / & / \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{./data_lab_2/spoel/J8_impedance_plot.png}
+		\caption{Impedantieprofiel ($Z$ uit $S_{11}$) voor spoel J8.}
+		\label{fig:comp_spoel}
+	\end{figure}
+
+	Uit Figuur~\ref{fig:comp_spoel} blijkt dat vanaf het begin van het spectrum de magnitude $|Z|$ stijgt en het imaginaire deel $\operatorname{Im}(Z)$ positief is, wat overeenkomt met inductief gedrag[cite: 1]. Bij lage frequenties is $Z$ nog erg klein, waardoor de curve op een lineaire verticale as dicht bij nul blijft liggen[cite: 1]. Rond $65$ à $\SI{70}{MHz}$ treedt parallelresonantie op tussen de zelfinductie van de spoel en de parasitaire parallelcapaciteit[cite: 1]. Op dit punt bereikt $|Z|$ een scherpe piek en klapt $\operatorname{Im}(Z)$ direct om van een positieve piek naar een negatief dal door de nuldoorgang[cite: 1]. Boven deze resonantiefrequentie overheerst de parasitaire parallelcapaciteit, waardoor J8 zich gedraagt als een condensator[cite: 1]. Helemaal rechts in het spectrum loopt de impedantie opnieuw licht op, wat wijst op aanvullende hoogfrequente parasitaire effecten of aansluit- en padeffecten bij zeer hoge frequenties[cite: 1].
+
+	\subsubsection{Weerstand}
+	Tabel~\ref{tab:comp_weerstanden} geeft een overzicht van de verschillende geteste weerstanden en hun montagewijze.
+
+	\begin{table}[htbp]
+		\centering
+		\caption{Overzicht van de opgemeten weerstanden.}
+		\label{tab:comp_weerstanden}
+		\renewcommand{\arraystretch}{1.2}
+		\begin{tabular}{cccccc}
+			\toprule
+			\textbf{Naam} & \textbf{Technologie} & \textbf{Waarde} & \textbf{Grootte} & \textbf{Type} & \textbf{Extra} \\
+			\midrule
+			J14 & SMD & $\SI{0}{\ohm}$  & 0402 & / & / \\
+			J12 & SMD & $\SI{1}{k\ohm}$ & 0402 & / & / \\
+			J9  & SMD & $\SI{1}{k\ohm}$ & 1210 & / & / \\
+			J10 & THT & $\SI{1}{k\ohm}$ & /    & / & Op de PCB \\
+			J11 & THT & $\SI{1}{k\ohm}$ & /    & / & Van de PCB + langere trace \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{./data_lab_2/weerstand/J9_to_J14_comparison.png}
+		\caption{Impedantieprofiel voor weerstanden J9 t.e.m.\ J12 en J14.}
+		\label{fig:comp_weerstand}
+	\end{figure}
+
+	Bij lage frequenties gedragen alle weerstanden van $\SI{1}{k\ohm}$ in Figuur~\ref{fig:comp_weerstand} zich vrijwel ideaal[cite: 1]. Boven enkele tientallen megahertz begint het reële deel $\operatorname{Re}(Z)$ te dalen, terwijl $\operatorname{Im}(Z)$ sterk negatief wordt[cite: 1]. Bij relatief hoge weerstandswaarden domineert dus eerst de parasitaire parallelcapaciteit, waardoor de totale impedantie daalt[cite: 1]. Er is opnieuw een duidelijk verschil zichtbaar tussen SMD- en THT-technologie:
+	\begin{itemize}
+		\item \textbf{J12 (SMD 0402):} Blijft het langst ideaal dankzij de kleine behuizing met de laagste parasitaire capaciteit[cite: 1].
+		\item \textbf{J9 (SMD 1210):} Valt iets eerder af omdat de grotere behuizing en soldeerpads een grotere parasitaire parallelcapaciteit opleveren[cite: 1].
+		\item \textbf{J10 (THT op PCB):} Valt nog vroeger af door de langere aansluitdraden en grotere parasitaire effecten van een THT-component[cite: 1].
+		\item \textbf{J11 (THT met trace):} Wijkt het vroegst af; de combinatie van THT-aansluitdraden en een langere PCB-trace voegt extra parasitaire capaciteit en inductantie toe[cite: 1].
+	\end{itemize}
+	Bij zeer hoge frequenties begint de impedantiecurve opnieuw omhoog te klimmen door de parasitaire serie-inductantie[cite: 1]. De $\SI{0}{\ohm}$-weerstand (J14) gedraagt zich vrijwel over het gehele bereik als een kleine spoel: zelfs een kleine 0402-jumper vormt bij gigahertzfrequenties geen ideale kortsluiting meer, maar een inductantie[cite: 1].
+
+	\subsubsection{Trace}
+	Als laatste werd er een meting uitgevoerd over een gewone PCB-trace (J15)[cite: 1].
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.95\textwidth]{./data_lab_2/trace/J15_impedance_plot.png}
+		\caption{Impedantieprofiel ($Z$ uit $S_{11}$) voor een gewone PCB-trace (J15).}
+		\label{fig:comp_trace}
+	\end{figure}
+
+	Zoals zichtbaar in Figuur~\ref{fig:comp_trace} gedraagt de trace zich bij lage frequenties vrijwel als een zeer kleine weerstand[cite: 1]. Bij hoge frequenties is een trace echter geen simpele kortsluiting meer, maar een transmissielijn met verdeelde capaciteit en inductantie langs de baan, wat duidelijk merkbaar is aan de optredende staande golven en resonantiepieken[cite: 1].
 
 	\section{Motor}
 	\subsection{Doel en verwachtingen}
