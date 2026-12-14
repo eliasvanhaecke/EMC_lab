@@ -41,7 +41,15 @@
 	\tableofcontents
 	
 	\chapter*{Inleiding}
-
+	In dit verslag worden vier labo's besproken van het vak \textit{EMC based design}. Bij elk individueel labo worden de volgende zaken besproken:
+	\begin{enumerate}
+		\item Doel en verwachtingen
+		In deze sectie wordt de theoretische achtergrond besproken en uitgelegd welke eigenschap wordt opgemeten. Er wordt vooruitgeblikt naar wat de verwachte resultaten zijn.
+		\item Meetopstelling
+		Deze sectie geeft de meetopstelling en enkele meetparameters mee van de verschillende metingen.
+		\item Resultaten en interpretatie
+		In deze sectie worden de meetresultaten gerapporteerd en geëvalueerd. Afwijkingen van de verwachtingen en opvallende waarden worden verder besproken.
+	\end{enumerate}
 
 	\chapter{Individuele labo's}
 
@@ -123,7 +131,7 @@
 
 	Een onderliggend grondvlak (opstelling~2) verbetert het retourpad ten opzichte van geen grondvlak, al treden bij hogere frequenties nog steeds transmissielijnresonanties en geleidelijke verliezen op door het skin-effect, diëlektrische verliezen en reflecties. De extra zijdelingse grondvlakken in opstelling~3 zorgen voor sterke veldbegrenzing en koppeling, wat zich uit in duidelijke hoogfrequente rimpels en een scherpe resonantiedip rond $14$ à $\SI{15}{GHz}$. De perforaties in opstelling~4 verstoren de continuïteit van het retourpad en het grondvlak, waardoor de retourstroom lokaal moet omleiden en de lusinductantie en reflecties toenemen. Dit vertaalt zich in meerdere uitgesproken resonantiedalen en extra demping over het frequentiebereik.
 
-
+	\clearpage
 	\section{Components}
 	\subsection{Doel en verwachtingen}
 	Het doel van dit labo is het onderzoeken en analyseren van het frequentiegedrag van verschillende passieve componenten (weerstanden, condensatoren en spoelen) bij hoge frequenties. Hierbij wordt gekeken vanaf welke frequentie een component niet langer de ideale karakteristiek vertoont en hoe parasitaire effecten het impedantieverloop beïnvloeden. Vanaf frequenties boven enkele megahertz gedraagt geen enkele passieve component zich nog ideaal als gevolg van parasitaire eigenschappen.
@@ -270,11 +278,102 @@
 
 	Zoals zichtbaar in Figuur~\ref{fig:comp_trace} gedraagt de trace zich bij lage frequenties vrijwel als een zeer kleine weerstand. Bij hoge frequenties is een trace echter geen simpele kortsluiting meer, maar een transmissielijn met verdeelde capaciteit en inductantie langs de baan, wat duidelijk merkbaar is aan de optredende staande golven en resonantiepieken.
 
+
+
+	\clearpage
 	\section{Motor}
 	\subsection{Doel en verwachtingen}
-	\subsection{Meetopstelling}
-	\subsection{Resultaten en interpretatie}
+	In dit labo worden de \textit{conducted emissions} van een elektrische motor gemeten. Er worden verschillende manieren om deze emissies tegen te gaan gebruikt en geëvalueerd.
 
+	Conducted emissions zijn hoogfrequente elektromagnetische storingen die niet in de lucht worden uitgestraald, maar zich langs de lijnen van het stroomnet verplaatsen. Deze emissies uiten zich enerzijds in \textit{differential-mode noise} en anderzijds in \textit{common-mode noise}.
+	De grootte van de emissies wordt per meetopstelling geregistreerd over het hele frequentiedomein. De metingen worden automatisch vergeleken met de standaarden \cite{cispr14_1} en \cite{cispr32}.
+	
+	Er worden twee manieren bekeken om conducted emissions te onderdrukken: een filter en shielding. Bij filtering wordt een onderscheid gemaakt tussen het effect van X-condensatoren en dat van Y-condensatoren en \textit{common-mode choke}.
+	X-condensatoren staan tussen een twee verschillende fases en filteren differential-mode noise. Dit is het deel van het frequentiespectrum tussen $\SI{150}{kHz}$ en $\SI{1}{MHz}$.
+	Y-condensatoren staan tussen een fase en de aarding en filteren common-mode noise. Dit is het deel van het spectrum boven $\SI{1}{MHz}$.
+	Een common-mode choke is een passieve filter die common-mode noise elimineert.
+	We verwachten dat de filter vooral het laagfrequente deel van het spectrum doet verkleinen, dus dat vooral de X-condensatoren hun werk doen.
+
+	Bij shielding zijn er verschillende varianten (shield open, pigtail en $360^\circ$ termination), maar enkel $360^\circ$ termination word in dit labo op significante manier gemeten. Bij shielding wordt dus telkens enkel deze variant getest. We verwachten dat $360^\circ$ termination shielding heeft het beste effect op de conducted emission noise. 
+	
+
+	\subsection{Meetopstelling}
+	Om common mode emissions te meten en te evalueren wordt gebruik gemaakt van het circuit uit de labo-opgave. De filter wordt afhankelijk van de meting al dan niet in het circuit gesloten.
+
+	Er is een koperen plaat waar de filter en de motor op kunnen worden vastgemaakt. Deze zorgt ervoor dat ze op hetzelfde aardingsniveau zitten. Om het effect van een verflaag rond een component te meten wordt bij één van de metingen een blad papier onder de filter gelegd.
+
+	Om het effect van $360^\circ$ shielding te meten is een metalen omhulsel voorsien waarin het in metaal gevlochten uiteinde van de kabel tussen de motor en de motor driver kan worden vastgemaakt. Dit omhulsel is zowel op de koperen plaat als op het chassis van de motor driver zelf te vinden.
+
+	De meetinstellingen op de spectrum analyzer zijn als volgt:
+	\begin{table}[h!]
+		\centering
+		\begin{tabular}{cccccc}
+		Frequency Range & Step Size & Detectors & BW meting & Tijd meting & Preamplifier \\
+		$\SI{150}{kHz}$ - $\SI{30}{MHz}$ & $\SI{2.25}{kHz}$ & QPK, CAV & $\SI{9}{kHz}$ & $\SI{0.1}{s}$ & $\SI{20}{dB}$
+		\end{tabular}
+	\end{table}
+	Hierbij is QPK \textit{quasi-peak} en CAV \textit{CISPR average}.
+
+	\subsection{Resultaten en interpretatie}
+	Voor de eenvoudigheid wordt telkens het spectrum overview van lijn 1 (L1) getoond. De grafieken van L2 en L3 zijn telkens quasi gelijk.
+
+	\subsubsection{Baseline}
+	Bij deze test is er geen filter of extra shielding aanwezig. De test werd onder drie verschillende omstandigheden uitgevoerd:
+	\begin{enumerate}
+		\item Motor uit~\ref{fig:meting1_L1}
+		\item Motor aan op traagste stand~\ref{fig:meting2_L1}
+		\item Motor aan op snelste stand.~\ref{fig:meting3_L1}
+	\end{enumerate}
+	De metingen met de motor aan overschrijden de limieten meermaals over de drie lijnen rond twee ongeveer gelijke punten. Wanneer de motor traag draait, gebeurt dit op $6$ frequenties. Wanneer de motor snel draait, is dit bij $9$ frequenties. De overschrijdingen gebeuren zowel bij QPK als bij CAV.
+	Wanneer de motor niet aan staat, wordt de limiet rond één punt overschreden. Dit gebeurt $6$ keer, en enkel bij de CAV limiet.
+	Uit deze metingen is te zien dat, voor de baseline, wanneer de motor op snelste stand aan en draaiend is, er het meeste problemen met conducted emissions optreden. Voor alle volgende metingen wordt de motor bijgevolg telkens op de snelste stand aangezet. Hiermee hopen we grotere verschillen te zien wanneer de emissies onderdrukt worden.
+
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting1_L1.png}
+		\caption{Meetresultaat op L1 met de motor uit, zonder filter, shielding en koperen plaat.}
+		\label{fig:meting1_L1}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting2_L1.png}
+		\caption{Meetresultaat op L1 met de motor aan in traagste stand, zonder filter, shielding en koperen plaat.}
+		\label{fig:meting2_L1}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting3_L1.png}
+		\caption{Meetresultaat op L1 met de motor aan in snelste stand, zonder filter, shielding en koperen plaat.}
+		\label{fig:meting3_L1}
+	\end{figure}
+
+	\subsubsection{Filter}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting9_L1.png}
+		\caption{Meetresultaat op L1 met filter en koperen plaat, geen shielding.}
+		\label{fig:meting9_L1}
+	\end{figure}
+
+	\subsubsection{Shield}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting7_L1.png}
+		\caption{Meetresultaat op L1 met shielding en koperen plaat, geen filter.}
+		\label{fig:meting8_L1}
+	\end{figure}
+
+	\subsubsection{Combinatie}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting8_L1.png}
+		\caption{}
+		\label{}
+	\end{figure}
+
+
+
+	\clearpage
 	\section{RED}
 	\subsection{Doel en verwachtingen}
 	In dit labo wordt de Bluetooth Low Energy (BLE) radiofunctionaliteit opgemeten van Nordic nRF development board~\cite{Nordic_nRF52840}. De geharmoniseerde standaard ETSI EN 300 328~\cite{ETSI_EN300328} dient als referentie voor verwachte waarden en meetmethodes. Het spectrum van deze standaard gaat van $\SI{2400}{MHz}$ tot $\SI{2483,5}{MHz}$. Dit spectrum is opgedeeld in $40$ kanalen met een afstand van $\SI{2}{MHz}$. 
@@ -306,7 +405,7 @@
 	Het verlies van de \SI{10}{dB} attenuatie wordt meegerekend.
 	Om de e.i.r.p. te kennen, wordt de versterking van de antenne opgeteld met het geleidend vermogen:
 	\[\text{e.i.r.p. (dBm)} = P_{\text{avg}} \text{ (dBm)} + \text{antenneversterking (dBi)}.\]
-	De gemeten e.i.r.p. kan vervolgens vergeleken worden met de opgestelde limiet in de standaard, namelijk \SI{20}{dBm} e.i.r.p., ofwel \SI{100}{mW} uitgezonen vermogen \cite{ETSI_EN300328}.
+	De gemeten e.i.r.p. kan vervolgens vergeleken worden met de opgestelde limiet in de standaard ETSI EN 300 328 (2.4 GHz wideband), namelijk \SI{20}{dBm} e.i.r.p., ofwel \SI{100}{mW} uitgezonen vermogen \cite{ETSI_EN300328}.
 
 	\subsubsection{Unwanted emissions}
 	In deze meting wordt nagegaan of er signaal wordt uitgezonden buiten de gereserveerde band van $\SI{2400}{MHz}$ tot $\SI{2483.5}{MHz}$. Er wordt enerzijds gekeken naar het \textit{out-of-band}-domein, dicht bij de band, en anderzijds naar het \textit{spurious} domein, verder weg van de band. De \textit{spurious emissions} zijn harmonischen van het uitgezonden signaal, of het resultaat van \textit{local oscillators} (LO).
@@ -315,7 +414,7 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=\textwidth]{../img_lab_4/mask.png}
-		\caption{mask}
+		\caption{De maximale waarden die de out-of-band en spurious emissions mogen hebben volgens de standaard, gegeven als masker.}
 		\label{fig:mask}
 	\end{figure}
 
@@ -344,31 +443,31 @@
 
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch0.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/1_OBW_ch0.PNG}
 		\caption{De gemeten OBW bij kanaal 0, $f_{\text{center}}=2404$ GHz.}
 		\label{fig:OBW_ch0}
 	\end{figure}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch5.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/1_OBW_ch5.PNG}
 		\caption{De gemeten OBW bij kanaal 5, $f_{\text{center}}=2414$ GHz.}
 		\label{fig:OBW_ch5}
 	\end{figure}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch10.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/1_OBW_ch10.PNG}
 		\caption{De gemeten OBW bij kanaal 10, $f_{\text{center}}=2424$ GHz.}
 		\label{fig:OBW_ch10}
 	\end{figure}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch20.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/1_OBW_ch20.PNG}
 		\caption{De gemeten OBW bij kanaal 20, $f_{\text{center}}=2466$ GHz.}
 		\label{fig:OBW_ch20}
 	\end{figure}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/1_OBW_ch30.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/1_OBW_ch30.PNG}
 		\caption{De gemeten OBW bij kanaal 30, $f_{\text{center}}=2480$ GHz.}
 		\label{fig:OBW_ch30}
 	\end{figure}
@@ -395,8 +494,8 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\textwidth]{../img_lab_4/2_RF_output_power.PNG}
-		\label{fig:RF_output_power}
 		\caption{Gemeten vermogen output in tijds- en fasedomein.}
+		\label{fig:RF_output_power}
 	\end{figure}
 
 
@@ -407,11 +506,13 @@
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_full_band.PNG}
+		\caption{Gemeten vermogenoutput over ganse spectrum.}
 		\label{fig:full_band}
 	\end{figure}
 	\begin{figure}
 		\centering
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_single_channel_mask.PNG}
+		\caption{Gemeten vermogenoutput over kanaal 0.}
 		\label{fig:single_channel_mask}
 	\end{figure}
 	\begin{figure}
@@ -419,6 +520,7 @@
 		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_first_harmonic.PNG}
 		\caption{De eerste harmonische rond \SI{4.8}{GHz} in het spurious domein.}
 		\label{fig:first_harmonic}
+
 	\end{figure}
 
 	\chapter*{Algemeen besluit}
