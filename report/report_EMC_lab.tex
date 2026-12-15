@@ -18,7 +18,7 @@
 \usepackage{subcaption}
 
 \title{EMC based design: labo}
-\subtitle{ondertitel?}
+
 \author{Baptist Possenier, Elias Vanhaecke}
 \date{Academiejaar 2026 -- 2027}
 \faculty{Faculteit industriële ingenieurswetenschappen}
@@ -286,9 +286,9 @@
 	In dit labo worden de \textit{conducted emissions} van een elektrische motor gemeten. Er worden verschillende manieren om deze emissies tegen te gaan gebruikt en geëvalueerd.
 
 	Conducted emissions zijn hoogfrequente elektromagnetische storingen die niet in de lucht worden uitgestraald, maar zich langs de lijnen van het stroomnet verplaatsen. Deze emissies uiten zich enerzijds in \textit{differential-mode noise} en anderzijds in \textit{common-mode noise}.
-	De grootte van de emissies wordt per meetopstelling geregistreerd over het hele frequentiedomein. De metingen worden automatisch vergeleken met de standaarden \cite{cispr14_1} en \cite{cispr32}.
+	De grootte van de emissies wordt per meetopstelling geregistreerd over het hele frequentiedomein. De metingen worden automatisch vergeleken met de standaarden CISPR 14-1~\cite{cispr14_1} en CISPR 32~\cite{cispr32}.
 	
-	Er worden twee manieren bekeken om conducted emissions te onderdrukken: een filter en shielding. Bij filtering wordt een onderscheid gemaakt tussen het effect van X-condensatoren en dat van Y-condensatoren en \textit{common-mode choke}.
+	Er worden twee manieren bekeken om conducted emissions te onderdrukken: een filter en shielding. Bij filtering wordt een onderscheid gemaakt tussen het effect van X-condensatoren enerzijds en dat van Y-condensatoren en \textit{common-mode choke} anderzijds.
 	X-condensatoren staan tussen een twee verschillende fases en filteren differential-mode noise. Dit is het deel van het frequentiespectrum tussen $\SI{150}{kHz}$ en $\SI{1}{MHz}$.
 	Y-condensatoren staan tussen een fase en de aarding en filteren common-mode noise. Dit is het deel van het spectrum boven $\SI{1}{MHz}$.
 	Een common-mode choke is een passieve filter die common-mode noise elimineert.
@@ -298,7 +298,7 @@
 	
 
 	\subsection{Meetopstelling}
-	Om common mode emissions te meten en te evalueren wordt gebruik gemaakt van het circuit uit de labo-opgave. De filter wordt afhankelijk van de meting al dan niet in het circuit gesloten.
+	Om conducted emissions te meten en te evalueren wordt gebruik gemaakt van het circuit uit de labo-opgave. De filter wordt afhankelijk van de meting al dan niet in het circuit gesloten.
 
 	Er is een koperen plaat waar de filter en de motor op kunnen worden vastgemaakt. Deze zorgt ervoor dat ze op hetzelfde aardingsniveau zitten. Om het effect van een verflaag rond een component te meten wordt bij één van de metingen een blad papier onder de filter gelegd.
 
@@ -314,8 +314,9 @@
 	\end{table}
 	Hierbij is QPK \textit{quasi-peak} en CAV \textit{CISPR average}.
 
+
 	\subsection{Resultaten en interpretatie}
-	Voor de eenvoudigheid wordt telkens het spectrum overview van lijn 1 (L1) getoond. De grafieken van L2 en L3 zijn telkens quasi gelijk.
+	Voor de eenvoudigheid wordt telkens het spectrum overview van lijn 1 (L1) getoond. De resultaten en grafieken van L2 en L3 zijn telkens quasi gelijk.
 
 	\subsubsection{Baseline}
 	Bij deze test is er geen filter of extra shielding aanwezig. De test werd onder drie verschillende omstandigheden uitgevoerd:
@@ -324,9 +325,44 @@
 		\item Motor aan op traagste stand~\ref{fig:meting2_L1}
 		\item Motor aan op snelste stand.~\ref{fig:meting3_L1}
 	\end{enumerate}
-	De metingen met de motor aan overschrijden de limieten meermaals over de drie lijnen rond twee ongeveer gelijke punten. Wanneer de motor traag draait, gebeurt dit op $6$ frequenties. Wanneer de motor snel draait, is dit bij $9$ frequenties. De overschrijdingen gebeuren zowel bij QPK als bij CAV.
-	Wanneer de motor niet aan staat, wordt de limiet rond één punt overschreden. Dit gebeurt $6$ keer, en enkel bij de CAV limiet.
+	De metingen met de motor aan overschrijden de limieten meermaals over de drie lijnen rond twee ongeveer gelijke frequentiepunten. Wanneer de motor traag draait, gebeurt dit op zes frequenties. Wanneer de motor snel draait, is dit bij negen frequenties. De overschrijdingen gebeuren zowel bij QPK als bij CAV.
+	Wanneer de motor niet aan staat, wordt de limiet rond één punt overschreden. Dit gebeurt $6$ keer, en enkel bij de CAV limiet. Tabellen \ref{tab:meting1_L1}, \ref{tab:meting2_L1} en \ref{tab:meting3_L1} tonen de punten waar de limieten worden overschreden. Daar waar op eenzelfde frequentie meerdere keer de limiet wordt overschreden, wordt slechts één punt gerapporteerd.
 	Uit deze metingen is te zien dat, voor de baseline, wanneer de motor op snelste stand aan en draaiend is, er het meeste problemen met conducted emissions optreden. Voor alle volgende metingen wordt de motor bijgevolg telkens op de snelste stand aangezet. Hiermee hopen we grotere verschillen te zien wanneer de emissies onderdrukt worden.
+
+	\begin{table}[h]
+		\centering
+		\begin{tabular}{c|c|c}
+			Frequentie [MHz] & QPK marge [dB] & CAV marge [dB] \\ \hline
+			8,029 & 7,26 & -5,12 \\
+			8,145 & 6,76 & -5,59 \\
+			8,261 & 6,64 & -5,78
+		\end{tabular}
+		\caption{Pieken en limietoverschrijdingen bij meting 1.}
+		\label{tab:meting1_L1}
+	\end{table}
+	\begin{table}[h]
+		\centering
+		\begin{tabular}{c|c|c}
+			Frequentie [MHz] & QPK marge [dB] & CAV marge [dB] \\ \hline
+			5,280 & -3,68 & -11,35 \\
+			5,312 & -3,69 & -11,31
+		\end{tabular}
+		\caption{Pieken en limietoverschrijdingen bij meting 2.}
+		\label{tab:meting2_L1}
+	\end{table}
+	\begin{table}[h]
+		\centering
+		\begin{tabular}{c|c|c}
+			Frequentie [MHz] & QPK marge [dB] & CAV marge [dB] \\ \hline
+			5,247 & -3,32 & -10,49 \\
+			5,280 & -3,54 & -10,65 \\
+			5,281 & -3,37 & -10,61 \\
+			15,887 & -1,41 & -9,46 \\
+			15,918 & -1,49 & -9,30
+		\end{tabular}
+		\caption{Pieken en limietoverschrijdingen bij meting 3.}
+		\label{tab:meting3_L1}
+	\end{table}
 
 	\begin{figure}
 		\centering
@@ -347,28 +383,53 @@
 		\label{fig:meting3_L1}
 	\end{figure}
 
+
 	\subsubsection{Filter}
+	Nu wordt de filter in het circuit gesloten. Het effect wordt eerst bekeken als het chassis van de filter contact maakt met de koperen aardingsplaat en vervolgens ook als er een blad papier tussen het chassis en de filter ligt.
+
 	\begin{figure}
 		\centering
 		\includegraphics[width=.95\linewidth]{../img_lab_3/meting9_L1.png}
 		\caption{Meetresultaat op L1 met filter en koperen plaat, geen shielding.}
 		\label{fig:meting9_L1}
 	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting11_L1.png}
+		\caption{Meetresulaat op L1 met filter en blad papier als scheiding, geen shielding.}
+		\label{fig:meting11_L1}
+	\end{figure}
+
+	De filter doet vooral zijn werk op de lage frequenties. De fluctuaties zijn verminderd in vergelijking met de baseline. Het algemeen gedrag is stabieler. Figuur~\ref{fig:meting9_L1} toont dit. We kunnen concluderen dat vooral de differential mode onderdrukt wordt en dus de X-condensatoren hun werk doen.
+	Bij common-mode is de filterwerking beperkt door interwindingscapaciteit van de choke en ESL van de condensatoren.~\cite{Power4All2026CommonModeChoke}.
+
+	Wanneer het blad papier tussen het filterchassis en de plaat wordt geplaatst, is er slechter gedrag bij frequenties boven $\SI{10}{MHz}$. Figuur~\ref{fig:meting11_L1} toont dit gedrag. Dit komt doordat bij die frequentie de Y-condensatoren een slechte terugweg hebben. Ze moeten via de PE-lijn. 
+	
+	Als wordt gekeken naar de frequenties waar de limieten worden overschreden, is te zien dat de QPK levels en de CAV levels bij de meting zonder blad lager liggen dan die met blad, wat ook te verwachten was. Toch worden de limieten erger overschreden dan bij de baseline.
+
 
 	\subsubsection{Shield}
+	In figuur~\ref{fig:meting7_L1} is het gedrag van $360^\circ$ shielding te zien. Meteen is duidelijk dat dit een veel betere verbetering biedt dan filtering. Er zijn geen limieten die worden overschreden. Er zijn weer continue fluctuaties die toenemen met de stijgende frequentie, maar het globale gedrag is braaf. Vanaf $\SI{500}{kHz}$ blijven de emissies vrijwel onder $\SI{45}{dB\mu V}$.
 	\begin{figure}
 		\centering
 		\includegraphics[width=.95\linewidth]{../img_lab_3/meting7_L1.png}
 		\caption{Meetresultaat op L1 met shielding en koperen plaat, geen filter.}
-		\label{fig:meting8_L1}
+		\label{fig:meting7_L1}
 	\end{figure}
+	
 
 	\subsubsection{Combinatie}
 	\begin{figure}
 		\centering
 		\includegraphics[width=.95\linewidth]{../img_lab_3/meting8_L1.png}
-		\caption{}
-		\label{}
+		\caption{shielding filter plaat}
+		\label{fig:meting8_L1}
+	\end{figure}
+	\begin{figure}
+		\centering
+		\includegraphics[width=.95\linewidth]{../img_lab_3/meting12_L1.png}
+		\caption{shielding filter papier}
+		\label{fig:meting12_L1}
 	\end{figure}
 
 
