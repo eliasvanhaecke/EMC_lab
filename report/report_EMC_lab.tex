@@ -304,15 +304,17 @@
 
 	Om het effect van $360^\circ$ shielding te meten is een metalen omhulsel voorsien waarin het in metaal gevlochten uiteinde van de kabel tussen de motor en de motor driver kan worden vastgemaakt. Dit omhulsel is zowel op de koperen plaat als op het chassis van de motor driver zelf te vinden.
 
-	De meetinstellingen op de spectrum analyzer zijn als volgt:
+	De meetinstellingen op de spectrum analyzer zijn gegeven in tabel~\ref{tab:meetopstelling_3}. Hierbij is QPK \textit{quasi-peak} en CAV \textit{CISPR average}.
 	\begin{table}[h!]
 		\centering
 		\begin{tabular}{cccccc}
 		Frequency Range & Step Size & Detectors & BW meting & Tijd meting & Preamplifier \\
 		$\SI{150}{kHz}$ - $\SI{30}{MHz}$ & $\SI{2.25}{kHz}$ & QPK, CAV & $\SI{9}{kHz}$ & $\SI{0.1}{s}$ & $\SI{20}{dB}$
 		\end{tabular}
+		\caption{Meetinstellingen op de spectrum analyzer.}
+		\label{tab:meetopstelling_3}
 	\end{table}
-	Hierbij is QPK \textit{quasi-peak} en CAV \textit{CISPR average}.
+	
 
 
 	\subsection{Resultaten en interpretatie}
@@ -385,6 +387,7 @@
 
 
 	\subsubsection{Filter}
+	\label{sec:meting_filter}
 	Nu wordt de filter in het circuit gesloten. Het effect wordt eerst bekeken als het chassis van de filter contact maakt met de koperen aardingsplaat en vervolgens ook als er een blad papier tussen het chassis en de filter ligt.
 
 	\begin{figure}
@@ -419,18 +422,54 @@
 	
 
 	\subsubsection{Combinatie}
+	Figuur~\ref{fig:meting8_L1} toont het meetresultaat van de conducted emissions wanneer de filter en de shielding wordt gebruikt. Het chassis van de filter maakt contact met de koperen plaat.
+	Er wordt gemerkt dat, net zoals bij de meting met enkel de filter, de filter de frequenties onder $\SI{5}{MHz}$ onderdrukt. Dus het differential-mode onderdeel van het spectrum. In vergelijking met de grafiek van enkel shielding (figuur~\ref{fig:meting7_L1}) is te zien dat in deze frequentieband het gedrag braver is. Locale oscillaties blijven aanwezig, maar de pieken rond $\SI{2.5}{MHz}$ en $\SI{4.2}{MHz}$ zijn verdwenen.
+
+	Figuur~\ref{fig:meting12_L1} toont het resultaat voor de zelfde configuratie, maar hier zit het blad papier tussen de filter en de koperen plaat.
+	Bij deze meting valt op dat het filtergedrag zoals uit figuur~\ref{fig:meting11_L1} doorschijnt. Onder $\SI{10}{MHz}$ is het gedrag hier zo goed als gelijk als het gedrag van de vorige meting (zonder blad papier), maar bij hogere frequenties zijn er scherpe pieken die tevoorschijn komen. De verklaring hiervoor is dezelfde als hiervoor~\ref{sec:meting_filter}.
+
 	\begin{figure}
 		\centering
 		\includegraphics[width=.95\linewidth]{../img_lab_3/meting8_L1.png}
-		\caption{shielding filter plaat}
+		\caption{Meetresultaat op L1 met filter, shielding en koperen plaat.}
 		\label{fig:meting8_L1}
 	\end{figure}
 	\begin{figure}
 		\centering
 		\includegraphics[width=.95\linewidth]{../img_lab_3/meting12_L1.png}
-		\caption{shielding filter papier}
+		\caption{Meetresultaat op L1 met filter, shielding en blad papier als scheiding.}
 		\label{fig:meting12_L1}
 	\end{figure}
+
+	Wanneer de twee technieken worden gecombineerd, mag hun verbetering niet zomaar in $dB$ worden opgeteld. Drie pieken zijn bij de vier verschillende metingen te registreren: $\SI{2.5}{MHz}$, $\SI{5.2}{MHz}$, en $\SI{15.8}{MHz}$. Tabel~\ref{tab:meting_kritieke_punten} toont (bij benadering) de gemeten waarden in $dB\mu V$ bij alle vier de configuraties. Tabel~\ref{tab:verbetering_kritieke_punten} toont de verbeteringen die elk van de drie oplossingen bieden in dB, dus het verschil met de baseline. Er wordt op naïeve methode berekend wat de verbetering zou zijn van de combinatie als de twee verbeteringen werden opgeteld. Deze theoretische waarde wordt vergeleken met de werkelijke, praktische waarde. Er valt op dat de praktische waarde een grotere verbetering is voor deze punten dan de theoretische waarde.
+
+	\begin{table}
+		\centering
+		\begin{tabular}{c|ccc}
+			$f$ & 2,5 & 5,2 & 15,8 \\ \hline
+			baseline & 67 & 77 & 74 \\
+			filter & 53 & 82 & 74 \\
+			shield & 37 & 42 & 41 \\
+			combinatie & 18 & 22 & 37
+		\end{tabular}
+		\caption{Gemeten waarden op drie kritieke punten, in dB$\mu$V.}
+		\label{tab:meting_kritieke_punten}
+	\end{table}
+
+	\begin{table}
+		\centering
+		\begin{tabular}{c|ccc}
+			$f$ [MHz] & 2,5 & 5,2 & 15,8 \\ \hline
+			filter & 14 & -5 & 0 \\
+			shield & 30 & 35 & 33 \\
+			combinatie theoretisch & 44 & 30 & 33 \\
+			combinatie praktisch & 49 & 55 & 37
+		\end{tabular}
+		\caption{Gemeten verbeteringen op drie kritieke punten, in dB.}
+		\label{tab:verbetering_kritieke_punten}
+	\end{table}
+
+	Het is echter niet altijd het geval dat de combinatie van de twee methoden beter is dan de som van de twee apart. Op punten, of in regio's waar een methode het specifiek slecht doet, zal dit uitschijnen in het eindresultaat. De combinatie wordt daar in zekere zin toch beperkt door de zwakste schakel.
 
 
 
