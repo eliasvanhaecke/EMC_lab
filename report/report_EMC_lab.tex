@@ -43,11 +43,11 @@
 	\chapter*{Inleiding}
 	In dit verslag worden vier labo's besproken van het vak \textit{EMC based design}. Bij elk individueel labo worden de volgende zaken besproken:
 	\begin{enumerate}
-		\item Doel en verwachtingen
+		\item \textbf{Doel en verwachtingen} \\
 		In deze sectie wordt de theoretische achtergrond besproken en uitgelegd welke eigenschap wordt opgemeten. Er wordt vooruitgeblikt naar wat de verwachte resultaten zijn.
-		\item Meetopstelling
+		\item \textbf{Meetopstelling} \\
 		Deze sectie geeft de meetopstelling en enkele meetparameters mee van de verschillende metingen.
-		\item Resultaten en interpretatie
+		\item \textbf{Resultaten en interpretatie} \\
 		In deze sectie worden de meetresultaten gerapporteerd en geëvalueerd. Afwijkingen van de verwachtingen en opvallende waarden worden verder besproken.
 	\end{enumerate}
 
@@ -476,7 +476,8 @@
 	\clearpage
 	\section{RED}
 	\subsection{Doel en verwachtingen}
-	In dit labo wordt de Bluetooth Low Energy (BLE) radiofunctionaliteit opgemeten van Nordic nRF development board~\cite{Nordic_nRF52840}. De geharmoniseerde standaard ETSI EN 300 328~\cite{ETSI_EN300328} dient als referentie voor verwachte waarden en meetmethodes. Het spectrum van deze standaard gaat van $\SI{2400}{MHz}$ tot $\SI{2483,5}{MHz}$. Dit spectrum is opgedeeld in $40$ kanalen met een afstand van $\SI{2}{MHz}$. 
+	In dit labo wordt een onderdeel van de \textit{Radio Equipment Directive} (RED) onderzocht.
+	De Bluetooth Low Energy (BLE) radiofunctionaliteit wordt opgemeten van een Nordic nRF development board~\cite{Nordic_nRF52840}. De geharmoniseerde standaard ETSI EN 300 328~\cite{ETSI_EN300328} dient als referentie voor verwachte waarden en meetmethodes. Het spectrum van deze standaard gaat van $\SI{2400}{MHz}$ tot $\SI{2483,5}{MHz}$. Dit spectrum is opgedeeld in $40$ kanalen met een afstand van $\SI{2}{MHz}$. 
 	Er worden drie zaken opgemeten. Alle metingen gebeuren met de FSVA3044 spectrum analyser van Rohde \& Schwarz.
 
 	\subsubsection{Occupied channel bandwidth}
@@ -506,6 +507,8 @@
 	Om de e.i.r.p. te kennen, wordt de versterking van de antenne opgeteld met het geleidend vermogen:
 	\[\text{e.i.r.p. (dBm)} = P_{\text{avg}} \text{ (dBm)} + \text{antenneversterking (dBi)}.\]
 	De gemeten e.i.r.p. kan vervolgens vergeleken worden met de opgestelde limiet in de standaard ETSI EN 300 328 (2.4 GHz wideband), namelijk \SI{20}{dBm} e.i.r.p., ofwel \SI{100}{mW} uitgezonen vermogen \cite{ETSI_EN300328}.
+
+	Voor deze meting wordt een IQ analyser meting moeten worden gebruikt. Hieruit kan het burst vermogen en de duty cycle worden afgelezen. 
 
 	\subsubsection{Unwanted emissions}
 	In deze meting wordt nagegaan of er signaal wordt uitgezonden buiten de gereserveerde band van $\SI{2400}{MHz}$ tot $\SI{2483.5}{MHz}$. Er wordt enerzijds gekeken naar het \textit{out-of-band}-domein, dicht bij de band, en anderzijds naar het \textit{spurious} domein, verder weg van de band. De \textit{spurious emissions} zijn harmonischen van het uitgezonden signaal, of het resultaat van \textit{local oscillators} (LO).
@@ -593,37 +596,41 @@
 	\subsubsection{RF output power}
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\textwidth]{../img_lab_4/2_RF_output_power.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/2_RF_output_power.PNG}
 		\caption{Gemeten vermogen output in tijds- en fasedomein.}
 		\label{fig:RF_output_power}
 	\end{figure}
-
+	Uit figuur~\ref{fig:RF_output_power} is af te leiden dat $P_{\text{avg}} = \SI{-6.316}{dBm}$ en dat $\delta = \SI{0.696}{\%}$. Bijgevolg is 
+	\begin{align}
+		P_{\text{avg}} &= P_{\text{burst}} + 10 \cdot \log_{10}(\delta) \\
+		&= \SI{-6.316}{dBm} + 10 \cdot \log_{10}(0,696) \\
+		&= \SI{-7.892}{dBm}.
+	\end{align}
+	Nordic heeft geen officieel document gepubliceerd waarin staat wat de antenneversterking is. Een conservatieve waarde hiervoor (die de hoogste e.i.r.p. geeft) is $\SI{3.38}{dBi}$. Met deze waarde is
+	\[\text{e.i.r.p. (dBm)} = \SI{-7.892}{dBm} + \SI{3.38}{dBi} = \SI{-4.512}{dBm} < \SI{20}{dBm}.\]
+	De RF output power zit dus veilig onder de limiet.
 
 	\subsubsection{Unwanted emissions}
-	Figuur~\ref{fig:full_band} toont het resultaat wanneer voor een channel sweep wordt gekozen met een \textit{max hold} piekdetector op de spectrum analyser. Merk op dat de magnitude van het signaal lager ligt bij de hogere kanalen dan bij de lagere.
+	Figuur~\ref{fig:full_band} toont het resultaat wanneer voor een channel sweep wordt gekozen met een \textit{max hold} piekdetector op de spectrum analyser. Merk op dat de magnitude van het signaal lager ligt bij de hogere kanalen dan bij de lagere. Dit is te wijten aan de connector en de testprobe. Zij zorgen voor een zeker verlies en dat verlies is hoger bij grotere frequenties.
 
-	Figuur~\ref{fig:first_harmonic} toont dat er een duidelijke piek is rond \SI{4.8}{GHz}. Dit is twee keer \SI{4.8}{GHz} en dus een harmonische van het uitgezonden signaal. Dit signaal ligt in het spurious domein. 
+	Figuur~\ref{fig:first_harmonic} toont dat er een duidelijke piek is rond \SI{4.8}{GHz}. Dit is twee keer \SI{4.8}{GHz} en dus een harmonische van het uitgezonden signaal. Dit signaal ligt in het spurious domein. Dit is een ongewenste emissie.
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_full_band.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/3_full_band.PNG}
 		\caption{Gemeten vermogenoutput over ganse spectrum.}
 		\label{fig:full_band}
 	\end{figure}
+
 	\begin{figure}
 		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_single_channel_mask.PNG}
-		\caption{Gemeten vermogenoutput over kanaal 0.}
-		\label{fig:single_channel_mask}
-	\end{figure}
-	\begin{figure}
-		\centering
-		\includegraphics[width=0.95\linewidth]{../img_lab_4/3_first_harmonic.PNG}
+		\includegraphics[width=0.9\linewidth]{../img_lab_4/3_first_harmonic.PNG}
 		\caption{De eerste harmonische rond \SI{4.8}{GHz} in het spurious domein.}
 		\label{fig:first_harmonic}
 
 	\end{figure}
 
 	\chapter*{Algemeen besluit}
+	In de labosessies hebben we verschillende aspecten van EMC in de praktijk kunnen zien en gebruiken. We leerden met nieuwe meetinstrumenten werken. Bij de meeste labo's hebben we een mooi resultaat kunnen registreren. Bij het labo van RED, echter, hadden we moeite. Dit is te wijden aan het feit dat dit het eerste labo is dat we aflegden en dat we hierbij minder begeleiding konden gebruiken (aangezien we dit in een inhaalsessie deden).
 
 	\bibliographystyle{unsrt}
 	\bibliography{bibliografie}
